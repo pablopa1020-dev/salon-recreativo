@@ -22,6 +22,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 .scr{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(14px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
 .col{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 .col.home{min-height:100%;justify-content:center}
+.hero{display:block;width:min(92%,380px);max-height:30vh;object-fit:contain;margin:-6px auto 4px;filter:drop-shadow(0 6px 0 rgba(34,18,61,.25));animation:heroF 3.2s ease-in-out infinite}
+@keyframes heroF{50%{transform:translateY(-6px) rotate(-1deg)}}
 .dance{display:flex;justify-content:center;gap:10px;margin:2px 0 8px}
 .dance i{width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);box-shadow:inset -4px -5px 0 rgba(0,0,0,.2),inset 4px 4px 0 rgba(255,255,255,.5),0 4px 0 var(--ink);animation:jump 1.4s ease-in-out infinite}
 h1.logo{font-family:'Lilita One',sans-serif;font-weight:400;font-size:clamp(46px,14vw,92px);margin:10px 0 0;text-align:center;line-height:.95;letter-spacing:1px}
@@ -173,6 +175,7 @@ const saveCfg=()=>lsSet('parchis-cfg-v1',CFG);
 if(!CFG.token){CFG.token=Math.random().toString(36).slice(2,12);saveCfg()}
 
 /* ---------------- data ---------------- */
+const IMG3D=/*@IMG3D@*/{pc:[]};
 const COLORS=[
   {n:'Rojo',c:'#ff3d68',d:'#b3123b',l:'#ffd0db',e:'🦊'},
   {n:'Azul',c:'#2e86ff',d:'#1450b8',l:'#cfe2ff',e:'🐳'},
@@ -483,7 +486,7 @@ function warnsSVG(G){
 }
 function piecesSVG(G){
   let s='';G.seats.forEach((st,si)=>G.P[si].forEach((d,p)=>{const C=COLORS[st.col];
-    s+='<g class="pc" id="pc'+si+'_'+p+'" data-s="'+si+'" data-p="'+p+'"><g class="bob"><circle class="ring" r="7" fill="none" stroke="#fff" stroke-width="2"/><ellipse cy="2.2" rx="4.6" ry="2" fill="rgba(0,0,0,.25)"/><circle r="4.6" fill="url(#pg'+st.col+')" stroke="#22123d" stroke-width="1"/><circle r="2.4" fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".6"/><text y="1.7" font-size="4.6" text-anchor="middle" font-weight="900" font-family="Nunito" fill="#fff" stroke="#22123d" stroke-width=".35" paint-order="stroke">'+(p+1)+'</text><text class="st" y="-5" font-size="4.6" text-anchor="middle"></text></g></g>'}));
+    s+='<g class="pc" id="pc'+si+'_'+p+'" data-s="'+si+'" data-p="'+p+'"><g class="bob"><circle class="ring" r="7" fill="none" stroke="#fff" stroke-width="2"/><ellipse cy="2.6" rx="4.9" ry="2.1" fill="rgba(34,18,61,.35)"/>'+(IMG3D.pc[st.col]?'<image href="'+IMG3D.pc[st.col]+'" x="-6.4" y="-6.6" width="12.8" height="12.8"/>':'<circle r="4.6" fill="url(#pg'+st.col+')" stroke="#22123d" stroke-width="1"/>')+'<text y="1.3" font-size="4.6" text-anchor="middle" font-weight="900" font-family="Nunito" fill="#fff" stroke="#22123d" stroke-width=".35" paint-order="stroke">'+(p+1)+'</text><text class="st" y="-5" font-size="4.6" text-anchor="middle"></text></g></g>'}));
   return s;
 }
 function placePieces(G){
@@ -531,7 +534,7 @@ function logoHTML(){const L='PARCHÍSIMO'.split('');const cs=['#ff3d68','#ffc61a
 function home(){
   UI.mode=null;setTheme('clasico');stopNet();
   const sv=lsGet('parchis-save-v1');
-  app.innerHTML=blobs()+'<div class="scr"><div class="col home">'+logoHTML()+'<p class="tag">Parchís con cohetes, portales, volcanes y salas online</p><div class="dance">'+COLORS.map((c,i)=>'<i style="background:'+c.c+';animation-delay:'+(i*.15)+'s"></i>').join('')+'</div>'+
+  app.innerHTML=blobs()+'<div class="scr"><div class="col home">'+logoHTML()+'<p class="tag">Parchís con cohetes, portales, volcanes y salas online</p>'+(IMG3D.hero?'<img class="hero" alt="" src="'+IMG3D.hero+'">':'<div class="dance">'+COLORS.map((c,i)=>'<i style="background:'+c.c+';animation-delay:'+(i*.15)+'s"></i>').join('')+'</div>')+
     (sv&&!sv.over?'<button class="big y" data-a="resume" data-key="enter">▶ Seguir partida <small>'+BOARDS[sv.board].n+'</small></button>':'')+
     '<button class="big'+(sv&&!sv.over?'':' y')+'" data-a="solo"'+(sv&&!sv.over?'':' data-key="enter"')+'>🤖 Jugar contra la máquina</button>'+
     '<button class="big c" data-a="local" data-key="m">📱 Varios en este móvil</button>'+
